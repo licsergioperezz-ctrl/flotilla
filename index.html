@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flotilla">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Control de Flotilla</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Encabezado fijo; barra lateral en PC y barra inferior en celular; formularios en ventana encima. */
+:root{
+  --bg:#edf1f0; --surface:#fff; --surface2:#f3f6f5; --ink:#14221f; --muted:#566661; --line:#d8e0de;
+  --accent:#0b6e55; --on-accent:#fff; --accent-soft:#e0f1ec; --danger:#b42318; --warn:#9a5b00; --ok:#15703d; --info:#1d4ed8;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --surface:#171f1d; --surface2:#1e2826; --ink:#e6eeec; --muted:#9aaca7; --line:#2b3936;
+  --accent:#45c7a2; --on-accent:#04180f; --accent-soft:#13302a; --danger:#f97066; --warn:#fbbf24; --ok:#4ade80; --info:#7aa2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --surface:#171f1d; --surface2:#1e2826; --ink:#e6eeec; --muted:#9aaca7; --line:#2b3936;
+  --accent:#45c7a2; --on-accent:#04180f; --accent-soft:#13302a; --danger:#f97066; --warn:#fbbf24; --ok:#4ade80; --info:#7aa2ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.15}
+h1{font-size:1.8rem} h2{font-size:1.25rem}
+h3{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:56px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.brand{font:700 1.25rem var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.state{margin-left:auto;font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.shell{max-width:1180px;margin:0 auto;display:flex;gap:28px;align-items:flex-start}
+main{flex:1;min-width:0;padding-top:20px;display:flex;flex-direction:column;gap:16px}
+nav{display:flex;flex-direction:column;gap:2px;width:190px;flex:none;position:sticky;top:calc(56px + env(safe-area-inset-top,0px));padding-top:20px}
+nav button{border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px;text-align:left}
+nav button svg{width:19px;height:19px;flex:none}
+nav button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+nav .more{display:none}
+@media (max-width:899px){
+  .shell{display:block}
+  nav{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;flex-direction:row;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  nav button{flex:1;min-width:0;flex-direction:column;gap:2px;font-size:.72rem;padding:5px 2px;align-items:center}
+  nav .sec{display:none} nav .more{display:flex}
+}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:.88rem}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f>span{font-size:.74rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+@media (max-width:400px){.cols{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+button.item{cursor:pointer} button.item:hover{border-color:var(--muted)}
+.item .t{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.item .s{grid-column:1;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.item .r{grid-column:2;grid-row:1/span 3;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plate{font:700 .95rem var(--display);letter-spacing:.1em;border:2px solid var(--ink);border-radius:5px;padding:0 7px;white-space:nowrap;background:var(--surface)}
+.pill{--c:var(--muted);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:999px;padding:1px 9px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.ok{--c:var(--ok)} .warn{--c:var(--warn)} .bad{--c:var(--danger)} .info{--c:var(--info)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats>div{background:var(--surface);padding:12px 14px;min-width:0}
+.stats b{display:block;font:700 1.6rem var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats span{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty b{color:var(--ink)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-weight:500}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px;margin:0}
+.kv dt{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:5px;height:170px}
+.bars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.bars i{display:block;width:100%;max-width:44px;background:var(--accent);border-radius:4px 4px 0 0}
+.bars small{font-size:.66rem;color:var(--muted);white-space:nowrap}
+.share{height:6px;border-radius:3px;background:var(--accent);min-width:2px}
+#modal{position:fixed;inset:0;z-index:40;background:rgb(0 0 0/.5);display:flex;justify-content:center;align-items:flex-end;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+@media (min-width:700px){#modal{align-items:center;padding:24px}}
+.sheet{background:var(--surface);width:100%;max-width:760px;max-height:100%;overflow:auto;border-radius:14px 14px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){.sheet{border-radius:14px}}
+.sheet h3{border-top:1px solid var(--line);padding-top:12px}
+.sheet textarea,.sheet input,.sheet select{background:var(--surface)}
+.row{display:grid;gap:8px;padding:10px;background:var(--surface2);border-radius:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+.row .wide{grid-column:1/-1}
+.total{font:700 1.5rem var(--display);text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--surface);padding:10px 0;border-top:1px solid var(--line)}
+.actions .left{margin-right:auto}
+.err{color:var(--danger);font-weight:600}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;max-width:90vw;text-align:center}
+body{margin:0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
+  <div class="brand" id="brand">Control de Flotilla</div><div class="state" id="state">Conectando…</div>
+</div></header>
+<div class="shell"><nav id="nav" aria-label="Secciones"></nav><main id="main"><div class="empty">Cargando tus registros…</div></main></div>
+<div id="modal" hidden></div><div id="toast" role="status" hidden></div>
+
+<script>
+/* Guardado local: los registros viven en este equipo. */
+(function(){
+  var KEY='flotilla-v1',subs={};
+  function read(){return JSON.parse(localStorage.getItem(KEY)||'{}')}
+  function write(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){throw {code:'quota_exceeded'}}}
+  function emit(c){(subs[c]||[]).forEach(function(f){f()})}
+  function listen(c,f){(subs[c]=subs[c]||[]).push(f);setTimeout(f,0)}
+  function doc(c,id){return {
+    set:async function(b){var d=read();(d[c]=d[c]||{})[id]=b;write(d);emit(c)},
+    delete:async function(){var d=read();if(d[c])delete d[c][id];write(d);emit(c)},
+    onSnapshot:function(n){listen(c,function(){var x=(read()[c]||{})[id];n({exists:!!x,data:function(){return x},metadata:{}})})}}}
+  var db={
+    collection:function(c){return {doc:function(id){return doc(c,id)},onSnapshot:function(n){listen(c,function(){var o=read()[c]||{};n({docs:Object.keys(o).map(function(id){return {id:id,data:function(){return o[id]}}}),metadata:{}})})}}},
+    doc:function(p){var a=p.split('/');return doc(a[0],a[1])}};
+  window.__replace=function(src){
+    var d={config:{app:src.settings||{}}};
+    ['vehicles','services','mechanics'].forEach(function(c){d[c]={};src[c].forEach(function(x){var b=Object.assign({},x);delete b.id;if(c==='services')b.files=[];d[c][x.id]=b})});
+    write(d);
+  };
+  var downloads={save:async function(r){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.data]));a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}};
+  window.claude={use:async function(n){if(n==='db'){try{read();return db}catch(e){return null}}return n==='downloads'?downloads:null}};
+  window.addEventListener('storage',function(){Object.keys(subs).forEach(emit)});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var main=$('main'),modal=$('modal'),nav=$('nav');
+var store={vehicles:[],services:[],mechanics:[],settings:{}},real=store;
+var db=null,assets=null,downloads=null,canEdit=true,demo=false,loaded={},failed='';
+var ui={view:'home',id:'',q:'',fv:'',fm:'',fs:'',period:'year',rec:'pendiente',war:'vigente'},draft=null,ctx=null,busy=false;
+
+var TYPES=['Preventivo','Correctivo','Llantas','Frenos','Eléctrico','Hojalatería y pintura','Otro'];
+var SSTAT={programado:['Programado','info'],taller:['En taller','warn'],terminado:['Terminado','ok']};
+var VSTAT={activo:['Activo','ok'],fuera:['Fuera de servicio','bad'],baja:['Dado de baja','']};
+var PRIO={alta:['Urgente','bad'],media:['Pronto','warn'],baja:['Puede esperar','']};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+var fmt=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+function money(n){return fmt.format(num(n))}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return iso(new Date())}
+function pdate(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function days(s){return Math.round((pdate(s)-pdate(today()))/864e5)}
+function fdate(s){return s?pdate(s).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}):'—'}
+function km(n){return num(n)?num(n).toLocaleString('es-MX')+' km':'—'}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function by(list,id){return list.find(function(x){return x.id===id})}
+function veh(id){return by(store.vehicles,id)}
+function mech(id){return by(store.mechanics,id)}
+function mname(id){var m=mech(id);return m?m.name+(m.shop?' · '+m.shop:''):'Sin mecánico'}
+function vname(v){return v?[v.brand,v.model,v.year].filter(Boolean).join(' '):'Vehículo eliminado'}
+function vtag(v){return v?'<span class="plate">'+esc(v.plate||'S/P')+'</span>'+(v.eco?' <span class="pill">Núm. '+esc(v.eco)+'</span>':''):''}
+function pill(p){return '<span class="pill '+p[1]+'">'+esc(p[0])+'</span>'}
+function total(s){var sub=num(s.parts)+num(s.labor)+num(s.other);return Math.round(sub*(s.iva?1.16:1)*100)/100}
+function sorted(list){return list.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')})}
+function vservices(id){return sorted(store.services.filter(function(s){return s.vehicleId===id}))}
+function inShop(id){return store.services.some(function(s){return s.vehicleId===id&&s.status==='taller'})}
+function vstatus(v){return v.status==='activo'&&inShop(v.id)?['En taller','warn']:VSTAT[v.status]||VSTAT.activo}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3200)}
+
+/* ---------- reglas de la flotilla ---------- */
+function allRecs(){var out=[];sorted(store.services).forEach(function(s){(s.recs||[]).forEach(function(r){out.push({s:s,r:r,v:veh(s.vehicleId)})})});return out}
+function warState(s,w){
+  var v=veh(s.vehicleId),d=w.until?days(w.until):null;
+  if((d!==null&&d<0)||(num(w.km)&&v&&num(v.km)>num(w.km)))return ['Vencida',''];
+  if((d!==null&&d<=30)||(num(w.km)&&v&&num(w.km)-num(v.km)<=1000))return ['Por vencer','warn'];
+  return ['Vigente','ok'];
+}
+function allWars(){var out=[];sorted(store.services).forEach(function(s){(s.wars||[]).forEach(function(w){var st=warState(s,w);out.push({s:s,w:w,v:veh(s.vehicleId),st:st,live:st[0]!=='Vencida'})})});return out}
+function alerts(){
+  var out=[];
+  store.vehicles.filter(function(v){return v.status!=='baja'}).forEach(function(v){
+    [['insDue','Seguro'],['verDue','Verificación'],['taxDue','Tenencia / refrendo']].forEach(function(f){
+      if(!v[f[0]])return;var d=days(v[f[0]]);
+      if(d<=30)out.push({v:v,t:f[1]+(d<0?(f[0]==='insDue'?' vencido':' vencida'):' vence pronto'),s:fdate(v[f[0]])+(d<0?' · hace '+(-d)+' días':d===0?' · hoy':' · en '+d+' días'),bad:d<0,o:d});
+    });
+    var last=vservices(v.id).find(function(s){return s.status==='terminado'&&(s.nextDate||num(s.nextKm))});
+    var booked=store.services.some(function(s){return s.vehicleId===v.id&&s.status!=='terminado'});
+    if(last&&!booked){
+      var d=last.nextDate?days(last.nextDate):null,k=num(last.nextKm)?num(last.nextKm)-num(v.km):null;
+      if((d!==null&&d<=15)||(k!==null&&k<=1000)){
+        var bad=(d!==null&&d<0)||(k!==null&&k<0);
+        out.push({v:v,t:'Próximo mantenimiento'+(bad?' atrasado':''),s:[last.nextDate?fdate(last.nextDate):'',num(last.nextKm)?'a los '+km(last.nextKm)+' (hoy '+km(v.km)+')':''].filter(Boolean).join(' · '),bad:bad,o:d===null?0:d});
+      }
+    }
+  });
+  return out.sort(function(a,b){return a.o-b.o});
+}
+
+/* ---------- guardado ---------- */
+function writable(){
+  if(demo){toast('Estás viendo el ejemplo. Sal del ejemplo para capturar.');return false}
+  if(!db){toast('Aquí no se puede guardar. Revisa que el navegador permita guardar datos.');return false}
+  if(!canEdit){toast('Tu acceso es de solo consulta.');return false}
+  return true;
+}
+function saveErr(e){toast(e&&e.code==='quota_exceeded'?'El almacenamiento está lleno. Borra registros antiguos.':'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.')}
+function put(col,o){var body=clone(o);delete body.id;return db.collection(col).doc(o.id).set(body)}
+function del(col,id){return db.collection(col).doc(id).delete()}
+function dropFiles(files){(files||[]).forEach(function(f){if(assets)assets.delete(f.id).catch(function(){})})}
+
+/* ---------- vistas ---------- */
+var ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/>',vehicles:'<path d="M5 17h14v-5l-2-5H7l-2 5zM7 17v2M17 17v2M5 12h14"/>',services:'<path d="M14 6a4 4 0 0 0-5 5l-5 5 4 4 5-5a4 4 0 0 0 5-5l-3 3-3-1-1-3z"/>',recs:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/>',wars:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"/>',mechs:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',costs:'<path d="M5 20V10M12 20V4M19 20v-7"/>',data:'<path d="M12 3v12M8 11l4 4 4-4M4 20h16"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'};
+var TABS=[['home','Inicio'],['vehicles','Vehículos'],['services','Servicios'],['costs','Gastos'],['recs','Recomendaciones',1],['wars','Garantías',1],['mechs','Mecánicos',1],['data','Datos',1]];
+function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>'}
+function renderNav(){
+  var cur=ui.view==='vehicle'?'vehicles':ui.view,sec=TABS.some(function(t){return t[0]===cur&&t[2]})||cur==='more';
+  nav.innerHTML=TABS.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'"'+(t[2]?' class="sec"':'')+(cur===t[0]?' aria-current="page"':'')+'>'+svg(t[0])+t[1]+'</button>'}).join('')+'<button class="more" data-a="tab" data-v="more"'+(sec?' aria-current="page"':'')+'>'+svg('more')+'Más</button>';
+}
+function head(title,btns){return '<div class="toolbar"><h1>'+title+'</h1><div class="btns">'+(btns||'')+'</div></div>'}
+function btn(a,label,cls,v){return '<button class="btn '+(cls||'')+'" data-a="'+a+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+'>'+label+'</button>'}
+function addBtn(a,label,v){return canEdit?btn(a,label,'primary',v):''}
+function empty(t,s,extra){return '<div class="empty"><b>'+t+'</b><span>'+s+'</span>'+(extra||'')+'</div>'}
+function opts(list,sel){return list.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(sel)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')}
+function vopts(){return store.vehicles.slice().sort(function(a,b){return (a.plate||'').localeCompare(b.plate||'')}).map(function(v){return [v.id,(v.plate||'S/P')+(v.eco?' (núm. '+v.eco+')':'')+' · '+vname(v)]})}
+function mopts(){return store.mechanics.map(function(m){return [m.id,mname(m.id)]})}
+
+function serviceItem(s,hideV){
+  var v=veh(s.vehicleId);
+  return '<button class="item" data-a="service" data-v="'+esc(s.id)+'"><span class="t">'+(hideV?'':vtag(v))+esc(s.title||s.type)+'</span><span class="s">'+esc(fdate(s.date))+' · '+esc(s.type)+' · '+esc(mname(s.mechanicId))+(num(s.km)?' · '+km(s.km):'')+'</span><span class="r"><span class="amt">'+money(total(s))+'</span>'+pill(SSTAT[s.status]||SSTAT.terminado)+(total(s)>0&&!s.paid?pill(['Por pagar','bad']):'')+'</span></button>';
+}
+function recItem(x){
+  var r=x.r;
+  return '<div class="item"><span class="t">'+vtag(x.v)+esc(r.text)+'</span><span class="s">'+esc(mname(x.s.mechanicId))+' · '+esc(fdate(x.s.date))+' · '+esc(x.s.title||x.s.type)+'</span><span class="r">'+pill(r.done?['Atendida','ok']:PRIO[r.prio]||PRIO.media)+'<span class="btns">'+btn('service','Ver','sm',x.s.id)+(canEdit?btn('rec-toggle',r.done?'Reabrir':'Marcar atendida','sm',x.s.id+'|'+r.id):'')+'</span></span></div>';
+}
+function warItem(x){
+  var w=x.w;
+  return '<button class="item" data-a="service" data-v="'+esc(x.s.id)+'"><span class="t">'+vtag(x.v)+esc(w.what)+'</span><span class="s">'+esc(mname(x.s.mechanicId))+' · dada el '+esc(fdate(x.s.date))+(w.note?' · '+esc(w.note):'')+'</span><span class="s">Vence: '+esc([w.until?fdate(w.until):'',num(w.km)?'a los '+km(w.km):''].filter(Boolean).join(' o ')||'sin fecha límite')+'</span><span class="r">'+pill(x.st)+'</span></button>';
+}
+function vehicleItem(v){
+  var spent=vservices(v.id).reduce(function(a,s){return a+total(s)},0);
+  return '<button class="item" data-a="vehicle" data-v="'+esc(v.id)+'"><span class="t">'+vtag(v)+esc(vname(v))+'</span><span class="s">'+esc([v.driver||'Sin conductor asignado',v.area,km(v.km)].filter(Boolean).join(' · '))+'</span><span class="r">'+pill(vstatus(v))+'<span class="amt">'+money(spent)+'</span></span></button>';
+}
+function list(items,fn,none){return items.length?'<div class="list">'+items.map(fn).join('')+'</div>':empty('Nada por aquí',none)}
+
+var V={};
+V.home=function(){
+  if(!store.vehicles.length)return head('Inicio')+empty('Registra tu primer vehículo','Después podrás anotar sus mantenimientos, gastos, garantías y las recomendaciones del mecánico.','<div class="btns">'+addBtn('vehicle-new','Agregar vehículo')+(canEdit?btn('import','Pegar lista desde Excel'):'')+(demo?'':btn('demo','Ver un ejemplo'))+'</div>');
+  var month=today().slice(0,7),spent=store.services.filter(function(s){return (s.date||'').slice(0,7)===month}).reduce(function(a,s){return a+total(s)},0);
+  var owe=store.services.reduce(function(a,s){return a+(s.paid?0:total(s))},0);
+  var al=alerts(),shop=sorted(store.services.filter(function(s){return s.status!=='terminado'})),recs=allRecs().filter(function(x){return !x.r.done});
+  var order={alta:0,media:1,baja:2};recs.sort(function(a,b){return order[a.r.prio]-order[b.r.prio]});
+  return head('Inicio',addBtn('service-new','Registrar mantenimiento'))+
+  '<div class="stats"><div><b>'+store.vehicles.filter(function(v){return v.status!=='baja'}).length+'</b><span>Vehículos</span></div><div><b>'+store.vehicles.filter(function(v){return inShop(v.id)}).length+'</b><span>En taller</span></div><div><b>'+money(spent)+'</b><span>Gasto del mes</span></div><div><b>'+money(owe)+'</b><span>Por pagar</span></div></div>'+
+  '<div class="cols"><section class="panel"><h2>Avisos ('+al.length+')</h2>'+list(al,function(a){return '<button class="item" data-a="vehicle" data-v="'+esc(a.v.id)+'"><span class="t">'+vtag(a.v)+esc(a.t)+'</span><span class="s">'+esc(a.s)+'</span><span class="r">'+pill(a.bad?['Atrasado','bad']:['Próximo','warn'])+'</span></button>'},'No hay vencimientos ni mantenimientos cercanos.')+'</section>'+
+  '<section class="panel"><h2>En taller y programados</h2>'+list(shop,serviceItem,'Ningún vehículo en taller ni con cita.')+'</section></div>'+
+  '<section class="panel"><h2>Recomendaciones pendientes ('+recs.length+')</h2>'+list(recs.slice(0,6),recItem,'No hay recomendaciones sin atender.')+(recs.length>6?btn('tab','Ver todas','','recs'):'')+'</section>';
+};
+V.vehicles=function(){
+  return head('Vehículos',addBtn('vehicle-new','Agregar vehículo')+(canEdit?btn('import','Pegar lista'):''))+'<input id="q" type="search" placeholder="Buscar por placa, número, modelo, conductor o área" value="'+esc(ui.q)+'" aria-label="Buscar vehículo"><div id="results">'+V.vlist()+'</div>';
+};
+V.vlist=function(){
+  var q=norm(ui.q).trim();
+  var items=store.vehicles.filter(function(v){return !q||norm([v.plate,v.eco,v.brand,v.model,v.year,v.driver,v.area,v.vin].join(' ')).indexOf(q)>-1}).sort(function(a,b){return String(a.eco||a.plate).localeCompare(String(b.eco||b.plate),'es',{numeric:true})});
+  return list(items,vehicleItem,store.vehicles.length?'Ningún vehículo coincide con la búsqueda.':'Aún no hay vehículos registrados.');
+};
+V.vehicle=function(){
+  var v=veh(ui.id);if(!v){ui.view='vehicles';return V.vehicles()}
+  var ss=vservices(v.id),spent=ss.reduce(function(a,s){return a+total(s)},0),year=today().slice(0,4),ys=ss.filter(function(s){return (s.date||'').slice(0,4)===year}).reduce(function(a,s){return a+total(s)},0);
+  var recs=allRecs().filter(function(x){return x.s.vehicleId===v.id&&!x.r.done}),wars=allWars().filter(function(x){return x.s.vehicleId===v.id&&x.live});
+  function kv(k,val){return '<div><dt>'+k+'</dt><dd>'+esc(val||'—')+'</dd></div>'}
+  return '<div>'+btn('tab','← Vehículos','sm','vehicles')+'</div>'+head(vtag(v)+' '+esc(vname(v)),addBtn('service-new','Registrar mantenimiento',v.id)+(canEdit?btn('vehicle-edit','Editar','',v.id):'')+(downloads?btn('csv','Descargar historial','',v.id):''))+
+  '<div class="stats"><div><b>'+km(v.km)+'</b><span>Kilometraje</span></div><div><b>'+ss.length+'</b><span>Servicios</span></div><div><b>'+money(ys)+'</b><span>Gasto '+year+'</span></div><div><b>'+money(spent)+'</b><span>Gasto total</span></div></div>'+
+  '<section class="panel"><div class="toolbar"><h2>Ficha</h2>'+pill(vstatus(v))+'</div><dl class="kv">'+kv('Conductor',v.driver)+kv('Área / sucursal',v.area)+kv('Núm. de serie (VIN)',v.vin)+kv('Color',v.color)+kv('Combustible',v.fuel)+kv('Aseguradora',v.insurer)+kv('Póliza',v.policy)+kv('Seguro vence',v.insDue?fdate(v.insDue):'')+kv('Verificación vence',v.verDue?fdate(v.verDue):'')+kv('Tenencia / refrendo vence',v.taxDue?fdate(v.taxDue):'')+kv('Notas',v.notes)+'</dl></section>'+
+  '<div class="cols"><section class="panel"><h2>Garantías vigentes</h2>'+list(wars,warItem,'Sin garantías vigentes.')+'</section><section class="panel"><h2>Recomendaciones pendientes</h2>'+list(recs,recItem,'Nada pendiente.')+'</section></div>'+
+  '<section class="panel"><h2>Historial de mantenimiento</h2>'+list(ss,function(s){return serviceItem(s,true)},'Este vehículo aún no tiene servicios registrados.')+'</section>';
+};
+V.services=function(){
+  return head('Servicios',addBtn('service-new','Registrar mantenimiento'))+'<div class="filters"><select data-ui="fv" aria-label="Vehículo">'+opts([['','Todos los vehículos']].concat(vopts()),ui.fv)+'</select><select data-ui="fm" aria-label="Mecánico">'+opts([['','Todos los mecánicos']].concat(mopts()),ui.fm)+'</select><select data-ui="fs" aria-label="Estado">'+opts([['','Todos los estados'],['programado','Programados'],['taller','En taller'],['terminado','Terminados'],['porpagar','Por pagar']],ui.fs)+'</select></div><input id="q" type="search" placeholder="Buscar trabajo, refacción o factura" value="'+esc(ui.q)+'" aria-label="Buscar servicio"><div id="results">'+V.slist()+'</div>';
+};
+V.slist=function(){
+  var q=norm(ui.q).trim();
+  var items=sorted(store.services).filter(function(s){var v=veh(s.vehicleId)||{};return (!ui.fv||s.vehicleId===ui.fv)&&(!ui.fm||s.mechanicId===ui.fm)&&(!ui.fs||(ui.fs==='porpagar'?!s.paid&&total(s)>0:s.status===ui.fs))&&(!q||norm([s.title,s.type,s.work,s.invoice,s.notes,v.plate,v.eco].join(' ')).indexOf(q)>-1)});
+  var sum=items.reduce(function(a,s){return a+total(s)},0);
+  return (items.length?'<p class="n" style="margin-bottom:8px">'+items.length+' servicios · <b>'+money(sum)+'</b></p>':'')+list(items,serviceItem,'No hay servicios con esos filtros.');
+};
+V.recs=function(){
+  var items=allRecs().filter(function(x){return ui.rec==='todas'||(ui.rec==='atendida')===!!x.r.done});
+  return head('Recomendaciones del mecánico')+'<div class="filters"><select data-ui="rec" aria-label="Mostrar">'+opts([['pendiente','Pendientes'],['atendida','Atendidas'],['todas','Todas']],ui.rec)+'</select></div>'+list(items,recItem,'Las recomendaciones se capturan dentro de cada mantenimiento.');
+};
+V.wars=function(){
+  var items=allWars().filter(function(x){return ui.war==='todas'||(ui.war==='vigente')===x.live});
+  return head('Garantías')+'<div class="filters"><select data-ui="war" aria-label="Mostrar">'+opts([['vigente','Vigentes'],['vencida','Vencidas'],['todas','Todas']],ui.war)+'</select></div>'+list(items,warItem,'Las garantías se capturan dentro de cada mantenimiento.');
+};
+V.mechs=function(){
+  return head('Mecánicos y talleres',addBtn('mech-new','Agregar mecánico'))+list(store.mechanics,function(m){
+    var ss=store.services.filter(function(s){return s.mechanicId===m.id});
+    return '<button class="item" data-a="mech" data-v="'+esc(m.id)+'"><span class="t">'+esc(m.name)+(m.shop?' <span class="pill">'+esc(m.shop)+'</span>':'')+'</span><span class="s">'+esc([m.specialty,m.phone,m.address].filter(Boolean).join(' · ')||'Sin datos de contacto')+'</span><span class="r"><span class="amt">'+money(ss.reduce(function(a,s){return a+total(s)},0))+'</span><span class="pill">'+ss.length+' servicios</span></span></button>';
+  },'Agrega a quienes le dan servicio a tus vehículos.');
+};
+function inPeriod(s){
+  var d=s.date||'',t=today();
+  if(ui.period==='month')return d.slice(0,7)===t.slice(0,7);
+  if(ui.period==='year')return d.slice(0,4)===t.slice(0,4);
+  if(ui.period==='last')return d.slice(0,4)===String(+t.slice(0,4)-1);
+  return true;
+}
+function breakdown(title,ss,key,label){
+  var m={};ss.forEach(function(s){var k=key(s);m[k]=m[k]||{t:0,c:0};m[k].t+=total(s);m[k].c++});
+  var rows=Object.keys(m).sort(function(a,b){return m[b].t-m[a].t}),max=rows.length?m[rows[0]].t||1:1;
+  return '<section class="panel"><h2>'+title+'</h2>'+(rows.length?'<div class="tw"><table><thead><tr><th>'+label+'</th><th class="n">Serv.</th><th class="n">Gasto</th></tr></thead><tbody>'+rows.map(function(k){return '<tr><td>'+esc(k)+'<div class="share" style="width:'+Math.round(m[k].t/max*100)+'%"></div></td><td class="n">'+m[k].c+'</td><td class="n">'+money(m[k].t)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p>Sin gastos en este periodo.</p>')+'</section>';
+}
+V.costs=function(){
+  var ss=store.services.filter(inPeriod),sum=ss.reduce(function(a,s){return a+total(s)},0),months=[],now=new Date();
+  for(var i=11;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),k=iso(d).slice(0,7);months.push({k:k,l:d.toLocaleDateString('es-MX',{month:'short'}).replace('.',''),t:store.services.filter(function(s){return (s.date||'').slice(0,7)===k}).reduce(function(a,s){return a+total(s)},0)})}
+  var max=Math.max.apply(null,months.map(function(m){return m.t}).concat(1));
+  return head('Gastos',downloads?btn('csv','Descargar a Excel (CSV)'):'')+'<div class="filters"><select data-ui="period" aria-label="Periodo">'+opts([['month','Este mes'],['year','Este año'],['last','Año pasado'],['all','Todo el historial']],ui.period)+'</select></div>'+
+  '<div class="stats"><div><b>'+money(sum)+'</b><span>Total</span></div><div><b>'+ss.length+'</b><span>Servicios</span></div><div><b>'+money(ss.reduce(function(a,s){return a+num(s.parts)},0))+'</b><span>Refacciones (sin IVA)</span></div><div><b>'+money(ss.reduce(function(a,s){return a+num(s.labor)},0))+'</b><span>Mano de obra (sin IVA)</span></div></div>'+
+  '<section class="panel"><h2>Últimos 12 meses</h2><p>Mes más alto: <b>'+money(Math.max.apply(null,months.map(function(m){return m.t})))+'</b></p><div class="bars">'+months.map(function(m){return '<div title="'+esc(m.k+': '+money(m.t))+'"><i style="height:'+(m.t/max*85)+'%"></i><small>'+esc(m.l)+'</small></div>'}).join('')+'</div></section>'+
+  '<div class="cols">'+breakdown('Por vehículo',ss,function(s){var v=veh(s.vehicleId);return v?(v.plate||'S/P')+' · '+vname(v):'Vehículo eliminado'},'Vehículo')+breakdown('Por mecánico',ss,function(s){return mname(s.mechanicId)},'Mecánico')+breakdown('Por tipo de trabajo',ss,function(s){return s.type},'Tipo')+'</div>';
+};
+V.data=function(){
+  return head('Datos')+'<section class="panel"><h2>Nombre de tu empresa o flotilla</h2><div class="btns">'+(canEdit?btn('settings','Cambiar nombre'):'')+'</div></section><section class="panel"><h2>Llevar y traer información</h2><p>Descarga tus servicios para abrirlos en Excel, o guarda un respaldo completo de vez en cuando.</p><div class="btns">'+(downloads?btn('csv','Servicios en CSV')+btn('backup','Respaldo completo'):'<span>Las descargas no están disponibles en esta vista.</span>')+(canEdit?btn('import','Pegar lista de vehículos'):'')+'</div></section><section class="panel"><h2>Restaurar un respaldo</h2><p>Reemplaza todo lo que hay en este equipo con el contenido del archivo.</p><label class="f"><span>Archivo de respaldo (.json)</span><input id="restore" type="file" accept=".json,application/json"></label></section>';
+};
+V.more=function(){return head('Más')+'<div class="list">'+TABS.filter(function(t){return t[2]}).map(function(t){return '<button class="item" data-a="tab" data-v="'+t[0]+'"><span class="t">'+t[1]+'</span></button>'}).join('')+'</div>'};
+
+function render(){
+  var y=window.scrollY,a=document.activeElement,qf=a&&a.id==='q'?a.selectionStart:null;
+  renderNav();
+  $('brand').textContent=store.settings.name||'Control de Flotilla';
+  var banner=demo?'<div class="banner"><span>Estás viendo datos de ejemplo. No se guardan.</span>'+btn('demo-off','Salir del ejemplo','sm')+'</div>':failed?'<div class="banner"><span>'+esc(failed)+'</span></div>':!canEdit?'<div class="banner">Tu acceso es de solo consulta.</div>':'';
+  main.innerHTML=banner+V[ui.view]();
+  if(qf!==null&&$('q')){$('q').focus();try{$('q').setSelectionRange(qf,qf)}catch(e){}}
+  window.scrollTo(0,y);
+}
+
+/* ---------- formularios ---------- */
+function show(html){modal.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';modal.hidden=false}
+function close(){if(draft&&draft.added)dropFiles(draft.added);modal.hidden=true;modal.innerHTML='';draft=null;ctx=null}
+function actions(save,delA){return '<p class="err" id="ferr" role="alert"></p><div class="actions">'+(delA?'<button class="btn danger left" data-a="'+delA+'">Eliminar</button>':'')+btn('close','Cancelar')+btn(save,'Guardar','primary')+'</div>'}
+function field(f,val){
+  var k=f[0],label=f[1],type=f[2]||'text',id='f-'+k;
+  var input=type==='select'?'<select id="'+id+'">'+opts(f[3],val)+'</select>':type==='area'?'<textarea id="'+id+'">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" value="'+esc(val)+'"'+(type==='number'?' step="any" min="0" inputmode="decimal"':'')+'>';
+  return '<label class="f"'+(type==='area'?' style="grid-column:1/-1"':'')+'><span>'+label+'</span>'+input+'</label>';
+}
+function simpleForm(title,col,fields,obj,required,canDelete){
+  ctx={col:col,fields:fields,obj:clone(obj),required:required};
+  show('<h2>'+title+'</h2><div class="grid">'+fields.map(function(f){return field(f,obj[f[0]]==null?'':obj[f[0]])}).join('')+'</div>'+actions('form-save',canDelete?'form-del':''));
+}
+function vehicleForm(v){
+  simpleForm(v?'Editar vehículo':'Nuevo vehículo','vehicles',[['plate','Placa'],['eco','Núm. económico'],['brand','Marca'],['model','Modelo'],['year','Año','number'],['km','Kilometraje actual','number'],['status','Estado','select',[['activo','Activo'],['fuera','Fuera de servicio'],['baja','Dado de baja']]],['driver','Conductor asignado'],['area','Área / sucursal'],['vin','Núm. de serie (VIN)'],['color','Color'],['fuel','Combustible','select',[['','—'],['Gasolina','Gasolina'],['Diésel','Diésel'],['Híbrido','Híbrido'],['Eléctrico','Eléctrico'],['Gas','Gas']]],['insurer','Aseguradora'],['policy','Núm. de póliza'],['insDue','Seguro vence','date'],['verDue','Verificación vence','date'],['taxDue','Tenencia / refrendo vence','date'],['notes','Notas','area']],v||{id:uid(),status:'activo'},'plate',!!v);
+}
+function mechForm(m){
+  simpleForm(m?'Editar mecánico':'Nuevo mecánico','mechanics',[['name','Nombre del mecánico'],['shop','Taller'],['phone','Teléfono','tel'],['specialty','Especialidad'],['address','Dirección'],['rfc','RFC'],['notes','Notas','area']],m||{id:uid()},'name',!!m);
+}
+function warrantySummary(vid,skip){
+  var w=allWars().filter(function(x){return x.s.vehicleId===vid&&x.live&&x.s.id!==skip});
+  return w.length?'<div class="banner"><span><b>Ojo, hay garantías vigentes:</b> '+w.map(function(x){return esc(x.w.what)+' ('+esc(mname(x.s.mechanicId))+')'}).join('; ')+'. Revisa antes de pagar.</span></div>':'';
+}
+function recRow(r,i){return '<div class="row"><label class="f wide"><span>Recomendación</span><input data-r="recs" data-i="'+i+'" data-k="text" value="'+esc(r.text)+'" placeholder="Ej. Cambiar llantas traseras en 2 meses"></label><label class="f"><span>Prioridad</span><select data-r="recs" data-i="'+i+'" data-k="prio">'+opts([['alta','Urgente'],['media','Pronto'],['baja','Puede esperar']],r.prio)+'</select></label><label class="f"><span>¿Ya se atendió?</span><select data-r="recs" data-i="'+i+'" data-k="done">'+opts([['','No'],['1','Sí']],r.done?'1':'')+'</select></label>'+btn('row-del','Quitar','sm danger','recs|'+i)+'</div>'}
+function warRow(w,i){function inp(k,l,t,ph){return '<label class="f'+(k==='what'?' wide':'')+'"><span>'+l+'</span><input type="'+t+'" data-r="wars" data-i="'+i+'" data-k="'+k+'" value="'+esc(w[k])+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>'}return '<div class="row">'+inp('what','Qué cubre','text','Ej. Clutch y mano de obra')+inp('until','Vence el','date')+inp('km','O al llegar a (km)','number')+inp('note','Condiciones','text')+btn('row-del','Quitar','sm danger','wars|'+i)+'</div>'}
+function filesHTML(){
+  return (draft.files||[]).map(function(f,i){var ok=/^[A-Za-z0-9_-]+$/.test(f.id);return '<div class="item"><span class="t">'+(ok?'<a href="/_blob/'+f.id+'" target="_blank" rel="noopener" style="color:var(--accent)">'+esc(f.name)+'</a>':esc(f.name))+'</span><span class="r">'+(canEdit?btn('file-del','Quitar','sm danger',i):'')+'</span></div>'}).join('')||'<p>Sin archivos.</p>';
+}
+function serviceForm(s,vehicleId){
+  var isNew=!s;
+  if(isNew&&!store.vehicles.length){toast('Primero agrega un vehículo.');vehicleForm();return}
+  var vid=vehicleId||ui.fv||(store.vehicles[0]||{}).id,v=veh(s?s.vehicleId:vid)||{};
+  draft=s?clone(s):{id:uid(),vehicleId:vid,date:today(),type:'Preventivo',status:'terminado',km:v.km||'',mechanicId:'',iva:false,paid:false,recs:[],wars:[],files:[]};
+  draft.recs=draft.recs||[];draft.wars=draft.wars||[];draft.files=draft.files||[];draft.added=[];draft.removed=[];draft.isNew=isNew;
+  function f(k,l,t,o){return field([k,l,t,o],draft[k]==null?'':draft[k])}
+  show('<h2>'+(isNew?'Registrar mantenimiento':canEdit?'Mantenimiento':'Detalle del mantenimiento')+'</h2><div id="warnbox">'+warrantySummary(draft.vehicleId,draft.id)+'</div><div class="grid">'+
+  f('vehicleId','Vehículo','select',vopts())+f('type','Tipo','select',TYPES.map(function(t){return [t,t]}))+f('status','Estado','select',[['programado','Programado'],['taller','En taller'],['terminado','Terminado']])+f('date','Fecha de ingreso o cita','date')+f('dateOut','Fecha de salida','date')+f('km','Kilometraje','number')+f('mechanicId','Mecánico / taller','select',[['','Sin asignar']].concat(mopts(),[['__new','+ Nuevo mecánico…']]))+f('newMech','Nombre del nuevo mecánico')+f('title','Resumen (ej. Cambio de balatas)')+f('problem','Falla reportada','area')+f('work','Trabajo realizado y refacciones cambiadas','area')+'</div>'+
+  '<h3>Cuánto se gastó</h3><div class="grid">'+f('parts','Refacciones $','number')+f('labor','Mano de obra $','number')+f('other','Otros (grúa, etc.) $','number')+f('invoice','Núm. de factura o nota')+f('payMethod','Forma de pago','select',[['','—'],['Efectivo','Efectivo'],['Transferencia','Transferencia'],['Tarjeta','Tarjeta'],['Crédito','Crédito']])+f('paid','¿Pagado?','select',[['','No'],['1','Sí']])+f('iva','IVA','select',[['','Los montos ya lo incluyen o no aplica'],['1','Sumar 16%']])+'</div><div class="total" id="tot">Total '+money(total(draft))+'</div>'+
+  '<h3>Recomendaciones del mecánico</h3><div class="list" id="recs">'+draft.recs.map(recRow).join('')+'</div><div>'+btn('rec-add','+ Agregar recomendación','sm')+'</div>'+
+  '<h3>Garantías</h3><div class="list" id="wars">'+draft.wars.map(warRow).join('')+'</div><div>'+btn('war-add','+ Agregar garantía','sm')+'</div>'+
+  '<h3>Próximo mantenimiento</h3><div class="grid">'+f('nextDate','Fecha','date')+f('nextKm','O al llegar a (km)','number')+'</div>'+
+  '<h3>Fotos y facturas</h3><div class="list" id="files">'+filesHTML()+'</div>'+(assets&&canEdit&&!demo?'<label class="f"><span>Adjuntar foto o PDF</span><input id="upload" type="file" accept="image/*,application/pdf" multiple></label>':'<p>Esta versión no guarda archivos adjuntos.</p>')+
+  '<div class="grid">'+f('notes','Notas internas','area')+'</div>'+
+  (canEdit?actions('service-save',isNew?'':'service-del'):'<div class="actions">'+btn('close','Cerrar')+'</div>'));
+  $('f-paid').value=draft.paid?'1':'';$('f-iva').value=draft.iva?'1':'';
+  $('f-newMech').parentNode.hidden=true;
+}
+var SKEYS=['vehicleId','type','status','date','dateOut','km','mechanicId','title','problem','work','parts','labor','other','invoice','payMethod','nextDate','nextKm','notes'];
+function readService(){SKEYS.forEach(function(k){draft[k]=$('f-'+k).value.trim()});draft.paid=!!$('f-paid').value;draft.iva=!!$('f-iva').value}
+async function run(fn){
+  if(busy||!writable())return;busy=true;
+  try{await fn()}catch(e){saveErr(e);busy=false;return}
+  busy=false;
+}
+function saveService(){
+  readService();
+  var newName=$('f-newMech').value.trim();
+  if(!draft.vehicleId||!draft.date){$('ferr').textContent='Elige el vehículo y la fecha.';return}
+  if(draft.mechanicId==='__new'&&!newName){$('ferr').textContent='Escribe el nombre del nuevo mecánico.';return}
+  run(async function(){
+    var d=draft;
+    if(d.mechanicId==='__new'){var m={id:uid(),name:newName};await put('mechanics',m);d.mechanicId=m.id}
+    ['parts','labor','other','km','nextKm'].forEach(function(k){d[k]=d[k]===''?'':num(d[k])});
+    d.recs=d.recs.filter(function(r){return String(r.text).trim()}).map(function(r){r.done=!!r.done;return r});
+    d.wars=d.wars.filter(function(w){return String(w.what).trim()});
+    var body=clone(d),removed=d.removed;['added','removed','isNew','newMech'].forEach(function(k){delete body[k]});
+    await put('services',body);
+    var v=veh(d.vehicleId);
+    if(v&&num(d.km)>num(v.km)&&d.status!=='programado'){var nv=clone(v);nv.km=num(d.km);await put('vehicles',nv)}
+    d.added=[];dropFiles(removed);close();toast('Mantenimiento guardado');
+  });
+}
+function confirmBox(msg,fn){ctx={confirm:fn};show('<h2>¿Eliminar?</h2><p>'+msg+'</p><div class="actions">'+btn('close','Cancelar')+btn('confirm','Sí, eliminar','danger')+'</div>')}
+
+/* ---------- importar, exportar, ejemplo ---------- */
+function importForm(){
+  show('<h2>Pegar lista de vehículos</h2><p>Copia las celdas desde Excel y pégalas aquí, un vehículo por renglón, con las columnas en este orden:</p><p><b>Placa, Núm. económico, Marca, Modelo, Año, Kilometraje, Conductor, Área</b></p><label class="f"><span>Renglones copiados</span><textarea id="paste" style="min-height:180px"></textarea></label>'+actions('import-save'));
+}
+function importSave(){
+  var lines=$('paste').value.split('\n').filter(function(l){return l.trim()});
+  var seen={};store.vehicles.forEach(function(v){seen[norm(v.plate).replace(/\W/g,'')]=1});
+  var add=[],skip=0;
+  lines.forEach(function(l){
+    var c=l.split(l.indexOf('\t')>-1?'\t':l.indexOf(';')>-1?';':',').map(function(x){return x.trim()}),key=norm(c[0]).replace(/\W/g,'');
+    if(!key||key==='placa'||seen[key]){if(key!=='placa')skip++;return}
+    seen[key]=1;add.push({id:uid(),plate:c[0].toUpperCase(),eco:c[1]||'',brand:c[2]||'',model:c[3]||'',year:c[4]||'',km:num(c[5]),driver:c[6]||'',area:c[7]||'',status:'activo'});
+  });
+  if(!add.length){$('ferr').textContent='No hay vehículos nuevos. Revisa que cada renglón empiece con la placa y que no esté ya registrada.';return}
+  run(async function(){for(var i=0;i<add.length;i++){$('ferr').textContent='Guardando '+(i+1)+' de '+add.length+'…';await put('vehicles',add[i])}close();toast(add.length+' vehículos agregados'+(skip?', '+skip+' omitidos':''))});
+}
+function cell(x){var s=String(x==null?'':x);if(typeof x!=='number'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function save(name,data){downloads.save({filename:name,data:data}).catch(function(e){if(!e||e.code!=='declined')toast('No se pudo descargar el archivo.')})}
+function csv(vid){
+  var rows=[['Fecha','Salida','Placa','Núm. económico','Vehículo','Kilometraje','Tipo','Estado','Resumen','Falla','Trabajo','Mecánico','Refacciones','Mano de obra','Otros','Total','Pagado','Factura','Recomendaciones','Garantías']];
+  sorted(store.services).filter(function(s){return !vid||s.vehicleId===vid}).forEach(function(s){var v=veh(s.vehicleId)||{};rows.push([s.date,s.dateOut,v.plate,v.eco,vname(veh(s.vehicleId)),s.km,s.type,(SSTAT[s.status]||[''])[0],s.title,s.problem,s.work,mname(s.mechanicId),num(s.parts),num(s.labor),num(s.other),total(s),s.paid?'Sí':'No',s.invoice,(s.recs||[]).map(function(r){return r.text+(r.done?' (atendida)':'')}).join(' | '),(s.wars||[]).map(function(w){return w.what+(w.until?' hasta '+w.until:'')+(w.km?' / '+w.km+' km':'')}).join(' | ')])});
+  var v=vid&&veh(vid);
+  save('flotilla-'+(v?String(v.plate).replace(/[^A-Za-z0-9-]/g,''):'servicios')+'-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n'));
+}
+function sample(){
+  function V_(id,plate,eco,brand,model,year,k,driver,area,extra){return Object.assign({id:id,plate:plate,eco:eco,brand:brand,model:model,year:year,km:k,driver:driver,area:area,status:'activo'},extra)}
+  return {settings:{name:'Flotilla de ejemplo'},
+  vehicles:[V_('a','ABC-12-34','01','Nissan','NP300',2022,84500,'Conductor A','Reparto',{insDue:addDays(12),insurer:'Aseguradora ejemplo'}),V_('b','DEF-56-78','02','Chevrolet','Aveo',2021,61200,'Conductor B','Ventas',{verDue:addDays(-5)}),V_('c','GHI-90-12','03','Ford','Transit',2020,132800,'Conductor C','Reparto')],
+  mechanics:[{id:'m1',name:'Mecánico de ejemplo 1',shop:'Taller Centro',specialty:'Motor y frenos'},{id:'m2',name:'Mecánico de ejemplo 2',shop:'Llantas Norte',specialty:'Llantas y suspensión'}],
+  services:[{id:'s1',vehicleId:'a',date:addDays(-40),type:'Preventivo',status:'terminado',km:80000,mechanicId:'m1',title:'Afinación mayor',work:'Aceite, filtros y bujías',parts:2350,labor:900,paid:true,nextKm:85000,recs:[{id:'r1',text:'Cambiar balatas delanteras',prio:'alta',done:false}],wars:[{what:'Bujías y mano de obra',until:addDays(140),km:90000}]},
+  {id:'s2',vehicleId:'c',date:addDays(-2),type:'Correctivo',status:'taller',km:132800,mechanicId:'m1',title:'Cambio de clutch',parts:6800,labor:2500,paid:false,recs:[],wars:[]},
+  {id:'s3',vehicleId:'b',date:addDays(-95),type:'Llantas',status:'terminado',km:55000,mechanicId:'m2',title:'4 llantas nuevas y alineación',parts:7200,labor:600,paid:true,recs:[{id:'r2',text:'Revisar amortiguadores traseros',prio:'media',done:false}],wars:[{what:'Llantas por defecto de fábrica',until:addDays(270)}]}]};
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var a=el.dataset.a,v=el.dataset.v||'';
+  if(a==='tab'){ui.view=v;ui.q='';render();window.scrollTo(0,0)}
+  else if(a==='vehicle'){ui.view='vehicle';ui.id=v;render();window.scrollTo(0,0)}
+  else if(a==='vehicle-new'){if(writable())vehicleForm()}
+  else if(a==='vehicle-edit'){if(writable())vehicleForm(veh(v))}
+  else if(a==='mech-new'){if(writable())mechForm()}
+  else if(a==='mech'){if(writable())mechForm(mech(v))}
+  else if(a==='settings'){if(writable())simpleForm('Nombre','config',[['name','Nombre de la empresa o flotilla']],Object.assign({id:'app'},store.settings),'name',false)}
+  else if(a==='service-new'){if(writable())serviceForm(null,v)}
+  else if(a==='service'){var s=by(store.services,v);if(s)serviceForm(s)}
+  else if(a==='close')close();
+  else if(a==='form-save'){
+    var o=ctx.obj,col=ctx.col;ctx.fields.forEach(function(f){var x=$('f-'+f[0]).value.trim();o[f[0]]=f[2]==='number'&&x!==''?num(x):x});
+    if(o.plate)o.plate=o.plate.toUpperCase();
+    if(!o[ctx.required]){$('ferr').textContent='Falta: '+ctx.fields.find(function(f){return f[0]===ctx.required})[1]+'.';return}
+    if(col==='vehicles'&&store.vehicles.some(function(x){return x.id!==o.id&&norm(x.plate).replace(/\W/g,'')===norm(o.plate).replace(/\W/g,'')})){$('ferr').textContent='Ya hay un vehículo con esa placa.';return}
+    run(async function(){await put(col,o);close();toast('Guardado')});
+  }
+  else if(a==='form-del'){
+    var c=ctx.col,id=ctx.obj.id,n=store.services.filter(function(s){return c==='vehicles'?s.vehicleId===id:s.mechanicId===id}).length;
+    if(n){$('ferr').textContent=c==='vehicles'?'Tiene '+n+' servicios. Para conservar su historial, cambia su estado a «Dado de baja».':'No se puede eliminar: aparece en '+n+' servicios.';return}
+    confirmBox('Este registro se borrará definitivamente.',async function(){await del(c,id);ui.view=c==='vehicles'?'vehicles':'mechs';close();render()});
+  }
+  else if(a==='confirm'){var fn=ctx.confirm;run(fn)}
+  else if(a==='service-save')saveService();
+  else if(a==='service-del'){var d=draft,files=(by(store.services,d.id)||{}).files;close();confirmBox('Se borrará este mantenimiento con su gasto, garantías, recomendaciones y archivos.',async function(){await del('services',d.id);dropFiles(files);close()})}
+  else if(a==='rec-add'){var r={id:uid(),text:'',prio:'media',done:false};draft.recs.push(r);$('recs').insertAdjacentHTML('beforeend',recRow(r,draft.recs.length-1))}
+  else if(a==='war-add'){var w={what:'',until:'',km:'',note:''};draft.wars.push(w);$('wars').insertAdjacentHTML('beforeend',warRow(w,draft.wars.length-1))}
+  else if(a==='row-del'){var p=v.split('|');draft[p[0]].splice(+p[1],1);$(p[0]).innerHTML=draft[p[0]].map(p[0]==='recs'?recRow:warRow).join('')}
+  else if(a==='file-del'){draft.removed.push(draft.files.splice(+v,1)[0]);$('files').innerHTML=filesHTML()}
+  else if(a==='rec-toggle'){var q=v.split('|');run(async function(){var s=clone(by(store.services,q[0]));s.recs.forEach(function(r){if(r.id===q[1])r.done=!r.done});await put('services',s)})}
+  else if(a==='import'){if(writable())importForm()}
+  else if(a==='import-save')importSave();
+  else if(a==='csv')csv(v);
+  else if(a==='backup')save('flotilla-respaldo-'+today()+'.json',JSON.stringify(store,null,1));
+  else if(a==='demo'){demo=true;real=store;store=sample();ui.view='home';render()}
+  else if(a==='demo-off'){demo=false;store=real;ui.view='home';ui.fv=ui.fm='';render()}
+});
+function restore(input){
+  var file=input.files[0];input.value='';if(!file)return;
+  file.text().then(function(txt){
+    var d=JSON.parse(txt),okId=function(x){return x&&typeof x.id==='string'&&x.id};
+    if(!['vehicles','services','mechanics'].every(function(k){return Array.isArray(d[k])&&d[k].every(okId)}))throw 0;
+    ctx={confirm:async function(){window.__replace(d);close();location.reload()}};
+    show('<h2>¿Restaurar respaldo?</h2><p>El archivo tiene '+d.vehicles.length+' vehículos y '+d.services.length+' servicios. Sustituirá lo que hay en este equipo.</p><div class="actions">'+btn('close','Cancelar')+btn('confirm','Sí, restaurar','primary')+'</div>');
+  }).catch(function(){toast('Ese archivo no es un respaldo de esta app.')});
+}
+function onField(e){
+  var t=e.target;
+  if(t.id==='restore'){if(e.type==='change')restore(t);return}
+  if(t.id==='q'){ui.q=t.value;$('results').innerHTML=ui.view==='vehicles'?V.vlist():V.slist();return}
+  if(t.dataset.ui){ui[t.dataset.ui]=t.value;render();return}
+  if(!draft)return;
+  if(t.dataset.r){draft[t.dataset.r][+t.dataset.i][t.dataset.k]=t.value;return}
+  if(['f-parts','f-labor','f-other','f-iva'].indexOf(t.id)>-1)$('tot').textContent='Total '+money(total({parts:$('f-parts').value,labor:$('f-labor').value,other:$('f-other').value,iva:!!$('f-iva').value}));
+  if(t.id==='f-mechanicId')$('f-newMech').parentNode.hidden=t.value!=='__new';
+  if(t.id==='f-vehicleId'&&e.type==='change'){$('warnbox').innerHTML=warrantySummary(t.value,draft.id);if(draft.isNew)$('f-km').value=(veh(t.value)||{}).km||''}
+  if(t.id==='upload'&&e.type==='change')upload(t);
+}
+function shrink(file){
+  if(!/^image\//.test(file.type))return Promise.resolve(file);
+  return createImageBitmap(file).then(function(img){var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(function(res){c.toBlob(function(b){res(b||file)},'image/jpeg',.82)})}).catch(function(){return file});
+}
+async function upload(input){
+  var d=draft,files=Array.prototype.slice.call(input.files);input.disabled=true;busy=true;toast('Subiendo archivo…');
+  for(var i=0;i<files.length;i++){
+    try{var r=await assets.upload(await shrink(files[i]));var f={id:r.id,name:files[i].name};if(draft!==d){dropFiles([f]);break}d.files.push(f);d.added.push(f);toast('Archivo adjuntado. Guarda para conservarlo.')}
+    catch(e){toast(e&&e.code==='too_large'?'El archivo pesa demasiado (máximo 32 MB).':'No se pudo subir. Usa una foto JPG/PNG o un PDF.')}
+  }
+  busy=false;input.disabled=false;input.value='';if(draft===d)$('files').innerHTML=filesHTML();
+}
+document.addEventListener('input',onField);
+document.addEventListener('change',onField);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden&&!busy)close()});
+
+/* ---------- arranque ---------- */
+function offline(msg){failed=msg;canEdit=false;$('state').textContent='Sin conexión';render()}
+async function start(){
+  if(!window.claude||!window.claude.use){offline('Abre esta app desde tu cuenta de Claude para ver y guardar registros.');return}
+  var got=await Promise.all(['db','user','assets','downloads'].map(function(n){return window.claude.use(n)}));
+  db=got[0];var user=got[1];assets=got[2];downloads=got[3];
+  if(!db){offline('El navegador no permite guardar datos. Sal del modo privado.');return}
+  if(user){try{canEdit=await user.canEdit()}catch(e){}}
+  var timer=setTimeout(function(){$('state').textContent='Sin respuesta aún'},10000);
+  function ready(k,fromCache){
+    loaded[k]=1;
+    if(Object.keys(loaded).length<4)return;
+    if(!fromCache){clearTimeout(timer);$('state').textContent='Guardado en este equipo'}
+    if(!demo)render();
+  }
+  function fail(){clearTimeout(timer);$('state').textContent='Sin conexión';failed='Se perdió la conexión con tus registros. Recarga la página.';render()}
+  ['vehicles','services','mechanics'].forEach(function(col){
+    db.collection(col).onSnapshot(function(q){real[col]=q.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});ready(col,q.metadata.fromCache)},fail);
+  });
+  db.doc('config/app').onSnapshot(function(d){real.settings=d.exists?Object.assign({},d.data()):{};ready('config',d.metadata.fromCache)},fail);
+}
+start();
+})();
+</script>
+</body>
+</html>
